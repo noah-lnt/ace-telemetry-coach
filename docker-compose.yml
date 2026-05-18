@@ -1,0 +1,74 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ACE Telemetry Coach — Docker services
+#
+# What's in Docker:
+#   - mariadb   : telemetry storage
+#   - adminer   : DB admin UI on :8080
+#   - dashboard : built React app served by nginx on :5173
+#
+# What's NOT in Docker (must run natively on Windows host):
+#   - apps/collector  : needs Win32 shared memory access to ACE
+#   - apps/api        : needs to spawn the collector process
+#   - Ollama          : needs direct CUDA access to the GPU
+#
+# Start: docker compose up -d
+# Stop:  docker compose down
+# Reset DB: docker compose down -v   (⚠ deletes telemetry)
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: ace-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_change_me}
+      MARIADB_DATABASE:      ${DB_NAME:-ace_telemetry}
+      MARIADB_USER:          ${DB_USER:-ace}
+      MARIADB_PASSWORD:      ${DB_PASSWORD:-change_me_please}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./infra/mariadb/init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout:  5s
+      retries:  10
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-flush-log-at-trx-commit=2   # faster bulk inserts during recording
+      - --max-allowed-packet=64M
+
+  adminer:
+    image: adminer:4
+    container_name: ace-adminer
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mariadb
+      ADMINER_DESIGN: dracula
+
+  dashboard:
+    build:
+      context: ./apps/dashboard
+      dockerfile: Dockerfile
+    container_name: ace-dashboard
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    environment:
+      # Baked into the nginx-served HTML at build time (see Dockerfile).
+      VITE_API_BASE: ${VITE_API_BASE:-http://localhost:8000}
+    profiles:
+      - prod   # only starts with `docker compose --profile prod up -d`
+
+volumes:
+  mariadb_data:
+    driver: local

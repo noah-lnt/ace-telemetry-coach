@@ -1,0 +1,46 @@
+# Env
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+apps/dashboard/dist/
+apps/dashboard/.vite/
+
+# DB & data
+*.sqlite
+*.sqlite3
+*.db
+data/
+mariadb-data/
+exports/
+logs/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# Runtime
+*.pid
+collector.lock
+
+# Archive (kept locally for reference)
+# archive/   ← intentionally NOT ignored, useful as reference

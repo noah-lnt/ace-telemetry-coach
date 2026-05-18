@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* ─── Racing dark theme (Tailwind v4 @theme syntax) ──────────────────────────
+   Add custom utilities by extending @theme. Component classes prefixed with `.race-`
+   for things that don't fit naturally in utilities.
+   ───────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-bg:        #0a0a0f;
+  --color-surface:   #111118;
+  --color-panel:     #16161f;
+  --color-elevated:  #1a1a26;
+  --color-border:    #1e1e2e;
+
+  --color-text:      #e8e8f0;
+  --color-muted:     #5a5a7a;
+  --color-dimmer:    #8a8aaa;
+
+  --color-accent:    #e8ff3a;   /* racing yellow-green */
+  --color-accent-d:  #c8df1a;
+  --color-red:       #ff3a3a;
+  --color-blue:      #3af0ff;
+  --color-green:     #3affa0;
+  --color-orange:    #ff8c3a;
+  --color-purple:    #b03aff;
+
+  --font-mono:       'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  --font-sans:       'Inter', system-ui, sans-serif;
+
+  --radius:          8px;
+  --radius-sm:       6px;
+  --radius-lg:       12px;
+}
+
+/* shadcn-style CSS vars — kept here so shadcn primitives Just Work */
+:root {
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --card: var(--color-panel);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-elevated);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-bg);
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-surface);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-elevated);
+  --accent-foreground: var(--color-text);
+  --destructive: var(--color-red);
+  --destructive-foreground: var(--color-text);
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-accent);
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-elevated); }
+
+/* Monospace numbers everywhere (so chart axes and tables line up) */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Animated dot for the "LIVE" indicator */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+  50%      { opacity: 0.6; box-shadow: 0 0 0 6px transparent; }
+}
+.race-pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
